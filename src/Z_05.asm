@@ -367,7 +367,11 @@ UpdateMenuActive:
     ; 1. reset submenu state
     ; 2. go to mode 8
     ; 3. silence sound
-    LDA ButtonsDown+1
+
+    ;; PATCH!!!
+    ;; For the one-mind hack I'm changing it to Up+A on the "first" controller
+    LDA ButtonsDown
+    ;; END PATCH!!!
     AND #$88
     CMP #$88
     BNE :+

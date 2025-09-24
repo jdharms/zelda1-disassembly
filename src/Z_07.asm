@@ -30,6 +30,7 @@
 .IMPORT UpdateUnderworldPerson_Full
 .IMPORT UpdateUnderworldPersonLifeOrMoney_Full
 .IMPORT UpdateWhirlwind_Full
+.IMPORT OneMindDoColorSwap
 
 ; Imports from RAM code bank 01
 
@@ -509,7 +510,8 @@ IsrNmi:
     ; Sprite 0 is used for scrolling. Input isn't checked while scrolling.
     LDA IsSprite0CheckActive
     BNE @ScrambleRandom
-    JSR ReadInputs
+    JSR OneMindReadInputs ; one-mind hack
+
 
 @ScrambleRandom:
     LDX #$18                    ; Scramble the random array.
@@ -684,55 +686,112 @@ TurnOffAllVideo:
     STA CurPpuMask_2001
     RTS
 
-ReadInputs:
-    LDA #$01                    ; Signal the controllers to poll.
+; =====
+; One Mind hack code
+; =====
+
+; Configuration: Which bit of frame counter determines active player
+; The bit naturally toggles at different rates:
+; Bit 0 ($01) = every frame (impossible!)
+; Bit 1 ($02) = every 2 frames (insane!)
+; Bit 2 ($04) = every 4 frames (very hard)
+; Bit 3 ($08) = every 8 frames (hard)
+; Bit 4 ($10) = every 16 frames (~1/4 second)
+; Bit 5 ($20) = every 32 frames (~1/2 second)
+; Bit 6 ($40) = every 64 frames (~1 second) - RECOMMENDED
+; Bit 7 ($80) = every 128 frames (~2 seconds)
+
+ACTIVE_PLAYER_BIT = $40  ; Use bit 6 for ~1 second swaps
+
+OneMindReadInputs:
+    ; Determine which controller to read based on frame counter
+    LDA $15
+    AND #ACTIVE_PLAYER_BIT
+    BEQ OneMindReadOnlyP1
+    
+OneMindReadOnlyP2:
+    LDX #$01                    ; X=1 to read from P2's port
+    BNE OneMindReadController   ; Always branches (since X is non-zero)
+    
+OneMindReadOnlyP1:
+    LDX #$00                    ; X=0 to read from P1's port
+    ; Fall through to OneMindReadController
+
+OneMindReadController:
+    ; Common controller reading code
+    LDA #$01                    ; Signal the controllers to poll
     STA Ctrl1_4016
-    LDA #$00                    ; Finish polling.
+    LDA #$00                    ; Finish polling
     STA Ctrl1_4016
     STA $03
     STA $04
-    TAX
-    JSR ReadOneController
-    INX
+    JSR OneMindReadControllerToP1
+    ; Clear P2's buttons since we don't need them
+    LDA #$00
+    STA ButtonsDown+1
+    STA ButtonsPressed+1
+    RTS
 
-ReadOneController:
+; Read controller X into P1's button memory
+; This is like ReadOneController but always stores to P1's slots
+; Input: X = controller to read (0=P1 port, 1=P2 port)
+OneMindReadControllerToP1:
     ; Read over and over until you get 
     ; two of the same readings in a row
-    ; (three from the very beginning).
-    ; [02] : previous reading in this loop
-    ; [03]/2 : successive matching readings (for each controller)
     STA $02
-    LDA #$01                    ; TODO: Why poll again?
+    LDA #$01                    ; Poll again
     STA Ctrl1_4016
     LDA #$00
     STA Ctrl1_4016
     LDY #$08
 
 @Read:
-    LDA Ctrl1_4016, X
+    LDA Ctrl1_4016, X           ; Read from controller X
     LSR
-    ROL ButtonsPressed, X       ; Roll the button bits in. Here ButtonsPressed means "down now".
+    ROL ButtonsPressed          ; Always roll into P1's ButtonsPressed
     LSR
-    ROL $00                     ; The expansion port reading will be in [$00].
+    ROL $00                     ; The expansion port reading
     DEY
     BNE @Read
-    LDA ButtonsPressed, X
+    
+    LDA ButtonsPressed          ; Check P1's reading
     CMP $02
-    BNE ReadOneController       ; If we didn't get the same reading, then try again.
-    INC $03, X
-    LDY $03, X
+    BNE OneMindReadControllerToP1   ; If we didn't get the same reading, try again
+    
+    INC $03
+    LDY $03
     CPY #$02
-    BCC ReadOneController       ; If we didn't get at least two of the same readings, then try again.
-    LDA $00                     ; Combine the controller and expansion inputs.
-    ORA ButtonsPressed, X
-    STA ButtonsPressed, X
+    BCC OneMindReadControllerToP1   ; If we didn't get at least two same readings, try again
+    
+    LDA $00                     ; Combine the controller and expansion inputs
+    ORA ButtonsPressed
+    STA ButtonsPressed
     PHA
-    EOR ButtonsDown, X
-    AND ButtonsPressed, X
-    STA ButtonsPressed, X       ; Now ButtonsPressed means "down now instead of before".
+    EOR ButtonsDown             ; XOR with P1's previous buttons
+    AND ButtonsPressed          ; AND with current to get newly pressed
+    STA ButtonsPressed          ; Now ButtonsPressed means "newly pressed"
     PLA
-    STA ButtonsDown, X
+    STA ButtonsDown             ; Store current buttons as "down"
     RTS
+
+; =====
+; Tunic swapping
+; =====
+
+OneMindUpdateLinkColorCheck:
+    ; Just the lightweight check
+    LDA FrameCounter            
+    AND #(ACTIVE_PLAYER_BIT - 1) 
+    BNE @NoChange               ; If not switch moment, done
+    
+    ; Player just switched! Call the heavy lifting in another bank
+    JSR OneMindDoColorSwap      ; Call routine in bank 5
+@NoChange:
+    RTS
+
+; =====
+; End of One Mind hack code
+; =====
 
 UpdateTriforcePositionMarker:
     LDA CurLevel
@@ -1251,9 +1310,6 @@ FillTileMap:
     BNE @Loop
     RTS
 
-; Unknown block
-    .BYTE $FF, $FF
-
 InitializeGameOrMode:
     LDA InitializedGame
     BNE InitMode
@@ -1642,9 +1698,6 @@ RunCrossRoomTasksAndBeginUpdateMode:
     LDA #$01
     JSR SwitchBank
     JMP CheckInitWhirlwindAndBeginUpdate
-
-; Unknown block
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF
 
 UpdateMode:
     LDA #$02
@@ -2072,10 +2125,6 @@ UpdateHeartsAndRupees:
     JSR World_FillHearts
     JMP World_ChangeRupees
 
-; Unknown block
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF
-
 UpdatePlayer:
     LDX #$00
     JSR DecrementInvincibilityTimer
@@ -2097,6 +2146,7 @@ UpdatePlayer:
     AND #$F0
     STA ObjInputDir
 :
+    JSR OneMindUpdateLinkColorCheck ; one-mind hack
     LDA #$05
     JSR SwitchBank
     JSR Link_HandleInput
@@ -5234,10 +5284,6 @@ AnimateLinkObjState:
     STA ObjState
 :
     RTS
-
-; Unknown block
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF
 
 ObjectTypeToAttributes:
     .BYTE $FF, $00, $00, $00, $00, $00, $00, $05

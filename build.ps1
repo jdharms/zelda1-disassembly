@@ -8,7 +8,7 @@ trap { break }
 function Assemble( $srcPath, $objPath )
 {
 	write-host "Assembling $srcPath"
-	.\ext\ca65 $srcPath -o $objPath --bin-include-dir .\bin
+	ca65 $srcPath -o $objPath --bin-include-dir .\bin
 
 	$passed = $LastExitCode -eq 0
 	$script:assemblyPassed = $script:assemblyPassed -and $passed
@@ -24,18 +24,75 @@ function CompareBinaryFiles( $left, $right )
 
 function CheckRequirements()
 {
-	$message = "Missing external. Ensure ext directory contains: "
+	$message = "Missing external. Ensure the following are available: "
 
-	get-command ext\ca65, ext\ld65 > $null 2>&1
-
-	if ( !$? )
+	# Check for ca65 and ld65 in PATH first
+	$ca65Found = $false
+	$ld65Found = $false
+	
+	try {
+		get-command ca65 -ErrorAction Stop > $null 2>&1
+		$ca65Found = $true
+	} catch { }
+	
+	try {
+		get-command ld65 -ErrorAction Stop > $null 2>&1
+		$ld65Found = $true
+	} catch { }
+	
+	# If not found in PATH, check the ext directory as fallback
+	if ( !$ca65Found )
 	{
-		throw ($message + "ca65.exe, ld65.exe")
+		try {
+			get-command ext\ca65 -ErrorAction Stop > $null 2>&1
+			$ca65Found = $true
+			# Set flag to use local version
+			$script:useLocalCa65 = $true
+		} catch { }
+	}
+	
+	if ( !$ld65Found )
+	{
+		try {
+			get-command ext\ld65 -ErrorAction Stop > $null 2>&1
+			$ld65Found = $true
+			# Set flag to use local version
+			$script:useLocalLd65 = $true
+		} catch { }
+	}
+
+	if ( !$ca65Found -or !$ld65Found )
+	{
+		throw ($message + "ca65.exe and ld65.exe (either in PATH or in ext directory)")
 	}
 
 	if ( !$NoVerify -and !(test-path ext\Original.nes) )
 	{
-		throw ($message + "Original.nes")
+		throw ($message + "Original.nes in ext directory")
+	}
+}
+
+function Get-Ca65Command()
+{
+	if ( $script:useLocalCa65 )
+	{
+		return ".\ext\ca65"
+	}
+	else
+	{
+		return "ca65"
+	}
+}
+
+function Get-Ld65Command()
+{
+	if ( $script:useLocalLd65 )
+	{
+		return ".\ext\ld65"
+	}
+	else
+	{
+		return "ld65"
 	}
 }
 
@@ -65,6 +122,21 @@ function ExtractBins()
 	}
 }
 
+function Assemble( $srcPath, $objPath )
+{
+	write-host "Assembling $srcPath"
+	$ca65 = Get-Ca65Command
+	& $ca65 $srcPath -o $objPath --bin-include-dir .\bin
+
+	$passed = $LastExitCode -eq 0
+	$script:assemblyPassed = $script:assemblyPassed -and $passed
+
+	if ( !$passed ) { write-host "" }
+}
+
+# Initialize flags for local tool usage
+$script:useLocalCa65 = $false
+$script:useLocalLd65 = $false
 
 CheckRequirements
 
@@ -100,7 +172,8 @@ if ( !$assemblyPassed )
 }
 
 echo "Linking"
-.\ext\ld65 -o bin\Z.bin -C src\Z.cfg $objPaths
+$ld65 = Get-Ld65Command
+& $ld65 -o bin\Z.bin -C src\Z.cfg $objPaths
 if ( $LastExitCode -ne 0 ) { exit }
 
 echo "Combining raw ROM with NES header"

@@ -47,6 +47,7 @@
 .EXPORT UpdateUnderworldPerson_Full
 .EXPORT UpdateUnderworldPersonLifeOrMoney_Full
 .EXPORT UpdateWhirlwind_Full
+.EXPORT OneMindDoColorSwap
 
 
 PersonTextAddrs:
@@ -1554,17 +1555,17 @@ InitUnderworldPerson_DoNothing:
     RTS
 
 ; Unknown block
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF
 
 CopyCommonCodeToRam:
     LDA #<__BANK_01_CODE_LOAD__ ; Source address $A500.
@@ -1704,26 +1705,26 @@ DemoBackgroundPatterns:
 
 ; Unknown block
     .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
     .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
     .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
     .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
@@ -4927,8 +4928,8 @@ MapScreenPosToPpuAddr:
     RTS
 
 Filler_6DFA:
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF
+    ; .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+    ; .BYTE $FF, $FF
 
 ObjAnimations:
     .BYTE $00, $08, $0B, $0F, $13, $17, $5C, $60
@@ -6693,11 +6694,52 @@ BeginShove:
 @Exit2:
     RTS
 
-Filler_7751:
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
-    .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF
+; Filler_7751:
+;     .BYTE $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF
+;; ==== Killing some bytes maybe?
+
+; =====
+; One Mind Color Swap Code (Bank 1)
+; =====
+ACTIVE_PLAYER_BIT = $40
+
+OneMindDoColorSwap:
+    ; Determine which player is now active
+    LDA FrameCounter            ; $15
+    AND #ACTIVE_PLAYER_BIT      ; Same bit as input control
+    BEQ @SetPlayer1Color
+    
+@SetPlayer2Color:
+    ; Set Link to Player 2 color (one ring level higher, wrapping around)
+    LDY InvRing                 ; Get current ring value
+    INY                         ; Bump up one level for P2
+    CPY #$03                    ; Check if we exceeded max ring level
+    BCC @P2LoadColor            ; If not, use the incremented value
+    LDY #$00                    ; Otherwise wrap back to level 0
+@P2LoadColor:
+    LDA LinkColors_CommonCode, Y ; Get the color for this ring level
+    JMP @StoreColor
+    
+@SetPlayer1Color:
+    ; Set Link to normal ring color  
+    LDY InvRing                 ; Get current ring value
+    LDA LinkColors_CommonCode, Y ; Get normal ring color
+    
+@StoreColor:
+    ; Store the color in the appropriate palette slot
+    PHA                         ; Save color value
+    LDX CurSaveSlot             ; Get current save slot
+    LDY SaveSlotToPaletteRowOffset, X ; Get palette row offset
+    PLA                         ; Restore color value
+    STA MenuPalettesTransferBuf+20, Y ; Store in menu palette buffer
+    
+    ; Update the level palette as well
+    JSR PatchAndCueLevelPalettesTransferAndAdvanceSubmode
+    RTS
+
+; =====
+; End One Mind Color Swap Code
+; =====
 
 .SEGMENT "BANK_01_ISR"
 
